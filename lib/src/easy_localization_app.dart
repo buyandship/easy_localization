@@ -278,6 +278,11 @@ class _EasyLocalizationProvider extends InheritedWidget {
     }
   }
 
+  /// Force reload
+  Future<void> forceReload() async {
+    await _localeState.forceReload();
+  }
+
   /// Clears a saved locale from device storage
   Future<void> deleteSaveLocale() async {
     await _localeState.deleteSaveLocale();
@@ -292,8 +297,9 @@ class _EasyLocalizationProvider extends InheritedWidget {
 
   @override
   bool updateShouldNotify(_EasyLocalizationProvider oldWidget) {
-    return oldWidget.currentLocale != locale
-        || oldWidget._translationsLoaded != _translationsLoaded;
+    return true;
+    // return oldWidget.currentLocale != locale
+    //     || oldWidget._translationsLoaded != _translationsLoaded;
   }
 
   static _EasyLocalizationProvider? of(BuildContext context) =>
@@ -340,5 +346,5 @@ class _EasyLocalizationDelegate extends LocalizationsDelegate<Localization> {
   }
 
   @override
-  bool shouldReload(LocalizationsDelegate<Localization> old) => false;
+  bool shouldReload(LocalizationsDelegate<Localization> old) => true;
 }

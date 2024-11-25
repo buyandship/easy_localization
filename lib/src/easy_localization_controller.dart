@@ -188,6 +188,12 @@ class EasyLocalizationController extends ChangeNotifier {
 
   Locale get locale => _locale;
 
+  Future<void> forceReload() async {
+    await loadTranslations();
+    notifyListeners();
+    EasyLocalization.logger('Force reload');
+  }
+
   Future<void> setLocale(Locale l) async {
     _locale = l;
     await loadTranslations();
