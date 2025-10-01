@@ -133,6 +133,12 @@ extension BuildContextEasyLocalizationExtension on BuildContext {
   Future<void> setLocale(Locale val) async =>
       EasyLocalization.of(this)!.setLocale(val);
 
+  /// Force reload
+  Future<void> forceReload() async => EasyLocalization.of(this)!.forceReload();
+
+  /// Force reload
+  Future<void> manualLoad(Locale locale, {required Map<String, dynamic> translations}) async => EasyLocalization.of(this)!.manualLoadTranslation(locale, translations: translations);
+
   /// Old Change app locale
   @Deprecated(
       'This is the func used in the old version of EasyLocalization. The modern func is `setLocale(val)` . '
