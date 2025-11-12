@@ -224,12 +224,11 @@ class _EasyLocalizationState extends State<EasyLocalization> {
   }
 }
 
-class _EasyLocalizationProvider extends InheritedWidget {
+class _EasyLocalizationProvider extends InheritedNotifier<EasyLocalizationController> {
   final EasyLocalization parent;
   final EasyLocalizationController _localeState;
   final Locale? currentLocale;
   final _EasyLocalizationDelegate delegate;
-  final bool _translationsLoaded;
 
   /// {@macro flutter.widgets.widgetsApp.localizationsDelegates}
   ///
@@ -256,8 +255,7 @@ class _EasyLocalizationProvider extends InheritedWidget {
   _EasyLocalizationProvider(this.parent, this._localeState,
       {Key? key, required this.delegate})
       : currentLocale = _localeState.locale,
-        _translationsLoaded = _localeState.translations != null,
-        super(key: key, child: parent.child) {
+        super(key: key, notifier: _localeState, child: parent.child) {
     EasyLocalization.logger.debug('Init provider');
   }
 
@@ -299,13 +297,6 @@ class _EasyLocalizationProvider extends InheritedWidget {
   /// Reset locale to platform locale
   Future<void> resetLocale() => _localeState.resetLocale();
 
-  @override
-  bool updateShouldNotify(_EasyLocalizationProvider oldWidget) {
-    return true;
-    // return oldWidget.currentLocale != locale
-    //     || oldWidget._translationsLoaded != _translationsLoaded;
-  }
-
   static _EasyLocalizationProvider? of(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<_EasyLocalizationProvider>();
 }
@@ -315,6 +306,7 @@ class _EasyLocalizationDelegate extends LocalizationsDelegate<Localization> {
   final EasyLocalizationController? localizationController;
   final bool useFallbackTranslationsForEmptyResources;
   final bool ignorePluralRules;
+  final int? snapshotEpoch;
 
   ///  * use only the lang code to generate i18n file path like en.json or ar.json
   // final bool useOnlyLangCode;
@@ -324,7 +316,7 @@ class _EasyLocalizationDelegate extends LocalizationsDelegate<Localization> {
     this.ignorePluralRules = true,
     this.localizationController,
     this.supportedLocales,
-  }) {
+  }): snapshotEpoch = localizationController?.reloadEpoch {
     EasyLocalization.logger.debug('Init Localization Delegate');
   }
 
@@ -350,5 +342,7 @@ class _EasyLocalizationDelegate extends LocalizationsDelegate<Localization> {
   }
 
   @override
-  bool shouldReload(LocalizationsDelegate<Localization> old) => true;
+  bool shouldReload(LocalizationsDelegate<Localization> old) {
+    return snapshotEpoch != (old as _EasyLocalizationDelegate).snapshotEpoch;
+  }
 }

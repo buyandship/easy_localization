@@ -25,6 +25,28 @@ class EasyLocalizationController extends ChangeNotifier {
   Translations? get translations => _translations;
   Translations? get fallbackTranslations => _fallbackTranslations;
 
+  /// 🧩 Purpose of reloadEpoch:
+  ///
+  /// In Flutter, LocalizationsDelegate.shouldReload() usually depends on whether
+  /// a certain state (e.g., the locale) has changed.
+  /// However, sometimes you want to *force* a reload even if the locale hasn't changed,
+  /// such as:
+  ///   - When translation files on the server have been updated.
+  ///   - When the user presses a “Refresh Translations” button.
+  ///   - When you need to rebuild the delegate manually but the locale value stays the same.
+  ///
+  /// To support this, we use reloadEpoch as a “version number” or “generation counter.”
+  ///
+  /// Each time forceReload() is called, _reloadEpoch is incremented by 1.
+  /// Any widget listening to this controller (e.g. InheritedNotifier or LocalizationsDelegate)
+  /// can detect that reloadEpoch has changed and trigger a reload accordingly.
+  ///
+  /// ✅ reloadEpoch is a monotonically increasing integer that never resets.
+  ///    This ensures that even when the locale doesn't change, the UI can still
+  ///    be rebuilt or translations reloaded when needed.
+  int _reloadEpoch = 0;
+  int get reloadEpoch => _reloadEpoch;
+
   EasyLocalizationController({
     required List<Locale> supportedLocales,
     required this.useFallbackTranslations,
@@ -188,9 +210,13 @@ class EasyLocalizationController extends ChangeNotifier {
 
   Locale get locale => _locale;
 
+  /// 🔄 forceReload()
+  /// Increments reloadEpoch by 1 and calls notifyListeners(),
+  /// causing any InheritedNotifier / Provider / dependent widget to rebuild.
   Future<void> forceReload() async {
+    _reloadEpoch++; // Increment generation version for each forced reload
     await loadTranslations();
-    notifyListeners();
+    notifyListeners(); // Trigger rebuild
     EasyLocalization.logger('Force reload');
   }
 
